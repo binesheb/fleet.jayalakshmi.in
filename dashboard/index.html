@@ -62,7 +62,10 @@ async function refresh() {
   const tripId = tripSelect.value;
   if (!tripId) return;
   const res = await fetch(`${API}/api/trips/${tripId}/counts`);
-  if (!res.ok) return;
+  if (!res.ok) {
+    document.getElementById('message').textContent = 'Unable to refresh counts; displayed values may be stale.';
+    return;
+  }
   const counts = await res.json();
   document.getElementById('expected').textContent = counts.expected;
   document.getElementById('boarded').textContent = counts.boarded;
