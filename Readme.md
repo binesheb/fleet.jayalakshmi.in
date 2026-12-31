@@ -1,6 +1,20 @@
 # JSPL Transport Management
 
-Cloud-connected staff transport counting and boarding management for JSPL showrooms.
+Cloud-connected staff transport counting and boarding management for JSPL showrooms, with a separate private vehicle register and document vault.
+
+## Garage — `/garage/`
+
+Manage vehicle profiles, showroom allocation, RC, insurance, PUC, permits, fitness, tax,
+purchase/finance papers, maintenance, repairs and claims. Renewal history and uploaded records
+remain attached to their vehicle. Garage is implemented as an isolated web service; it does not
+change the current transport, dispatch, firmware or mobile contracts.
+
+- [Garage installation, security and operations](docs/GARAGE.md)
+- [Product requirements](docs/PRD.md)
+- [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
+
+Garage is disabled until a strong administrator password is configured. Do not expose the
+existing transport PoC or Garage over public HTTP.
 
 ## Palarivattom pilot
 

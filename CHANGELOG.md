@@ -6,6 +6,12 @@ The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 
 ## [Unreleased]
 
+### Added
+- FLT-GAR-001: isolated, administrator-protected Garage vehicle register at `/garage/`.
+- Vehicle profile editing with revision checks, append-only document/record history,
+  renewal status, PDF/JPEG/PNG downloads, site filtering and logged expenditure.
+- Dedicated persistent Garage data volume and same-dashboard reverse proxy route.
+
 ### Fixed
 - Restored compatibility with the current ESP32 SHA-256 API used by the firmware OTA integrity check.
 

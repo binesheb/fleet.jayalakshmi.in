@@ -49,15 +49,32 @@ services:
       retries: 20
       start_period: 10s
 
+  garage:
+    build: ./garage
+    restart: unless-stopped
+    environment:
+      GARAGE_ADMIN_USER: ${GARAGE_ADMIN_USER:-garage-admin}
+      GARAGE_ADMIN_PASSWORD: ${GARAGE_ADMIN_PASSWORD:-}
+    volumes:
+      - garage_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
   dashboard:
     build: ./dashboard
     restart: unless-stopped
     depends_on:
+      garage:
+        condition: service_started
       api:
         condition: service_healthy
     ports:
       - "${DASHBOARD_PORT:-8080}:80"
 
 volumes:
+  garage_data:
   postgres_data:
   redis_data:

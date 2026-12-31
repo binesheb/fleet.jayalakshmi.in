@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Garage · Jayalakshmi Fleet</title>
+  <link rel="stylesheet" href="assets/garage.css">
+  <script defer src="assets/garage.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div><strong>Jayalakshmi</strong><small>Fleet Management</small></div></div>
+  <nav aria-label="Main navigation"><a href="/">Transport</a><a href="/garage/" aria-current="page">Garage</a></nav>
+</header>
+<main>
+  <section class="page-heading">
+    <div><h1>Garage</h1><p class="muted">Vehicle register and document vault</p></div>
+    <button class="primary" id="newVehicle">+ Add vehicle</button>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section class="metrics" aria-label="Fleet overview">
+    <article><span>Total vehicles</span><strong id="total">—</strong><small id="activeCount"></small></article>
+    <article><span>Under repair</span><strong id="repairCount">—</strong><small>Vehicle profiles</small></article>
+    <article><span>Expiring within 60 days</span><strong id="dueCount" class="amber">—</strong><small>Current records</small></article>
+    <article><span>Expired records</span><strong id="expiredCount" class="red">—</strong><small>Current records</small></article>
+    <article><span>Records needing attention</span><strong id="missingCount">—</strong><small>Missing, unknown or not yet valid</small></article>
+  </section>
+  <section class="overview-extras" aria-label="Fleet distribution and logged expenditure">
+    <article class="panel"><div class="panel-heading"><h2>Showroom distribution</h2></div><div id="distribution" class="distribution"></div></article>
+    <article class="panel"><h2>Logged expenditure</h2><dl class="profile-fields spending"><div><dt>Insurance premiums</dt><dd id="insuranceTotal">—</dd></div><div><dt>Service &amp; repairs</dt><dd id="maintenanceTotal">—</dd></div></dl><small class="muted">All recorded amounts; not reconciled to finance.</small></article>
+  </section>
+  <section class="workspace">
+    <section class="panel register" aria-labelledby="registerTitle">
+      <div class="panel-heading"><h2 id="registerTitle">Vehicles</h2><span class="muted" id="vehicleCount"></span></div>
+      <div class="filters">
+        <label class="search"><span class="sr-only">Search vehicles</span><input id="search" type="search" placeholder="Search registration, model or custodian"></label>
+        <label><span class="sr-only">Showroom</span><select id="siteFilter"><option value="">All showrooms</option></select></label>
+        <label><span class="sr-only">Vehicle status</span><select id="statusFilter"><option value="">All statuses</option><option value="active">Active</option><option value="under_repair">Under repair</option><option value="inactive">Inactive</option><option value="disposed">Disposed</option></select></label>
+      </div>
+      <div id="vehicleList" class="vehicle-list"></div>
+    </section>
+    <section class="panel detail" aria-label="Vehicle details" id="detail">
+      <div id="emptyDetail" class="empty"><h2 id="vehicleTitle">Select a vehicle</h2><p>Select a vehicle to view its profile, records and renewal history.</p></div>
+      <div id="profile" hidden>
+        <div class="panel-heading profile-heading">
+          <div><h2 id="regTitle"></h2><p id="modelTitle" class="muted"></p></div>
+          <button id="editVehicle">Edit profile</button>
+        </div>
+        <dl id="profileFields" class="profile-fields"></dl>
+        <section class="subsection"><h3>Renewal status</h3><div id="renewalList" class="renewals"></div></section>
+        <section class="subsection">
+          <div class="panel-heading"><h3>Records</h3><button class="primary" id="addRecord">+ Add record</button></div>
+          <p class="muted">New renewal entries become current; previous records remain in history.</p>
+          <div id="recordList"></div>
+        </section>
+        <section class="subsection"><h3>Activity history</h3><div id="historyList"></div></section>
+      </div>
+    </section>
+  </section>
+</main>
+<dialog id="vehicleDialog">
+  <form id="vehicleForm">
+    <div class="dialog-header"><h2 id="vehicleDialogTitle">Add vehicle</h2><button class="close" type="button" data-close="vehicleDialog" aria-label="Close">✕</button></div>
+    <p id="vehicleError" class="error" role="alert"></p>
+    <div class="form-grid">
+      <label>Registration number *<input name="registration" required maxlength="30" placeholder="KL 01 AB 1234"></label>
+      <label>Make *<input name="make" required maxlength="100"></label>
+      <label>Model *<input name="model" required maxlength="100"></label>
+      <label>Manufacturing year<input name="year" type="number" min="1900" max="2100"></label>
+      <label>Vehicle type<select name="vehicle_type"><option value="car">Car</option><option value="suv">SUV</option><option value="van">Van</option><option value="bus">Bus</option><option value="truck">Truck</option><option value="two_wheeler">Two wheeler</option><option value="other">Other</option></select></label>
+      <label>Fuel / powertrain<select name="fuel"><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="electric">Electric</option><option value="hybrid">Hybrid</option><option value="cng">CNG</option><option value="other">Other</option></select></label>
+      <label>Ownership<select name="ownership"><option value="company">Company-owned</option><option value="leased">Leased</option><option value="hired">Hired</option><option value="other">Other</option></select></label>
+      <label>Showroom / location *<input name="showroom" list="siteOptions" required maxlength="100" value="Unassigned"><datalist id="siteOptions"><option value="COK"><option value="PVM"><option value="TVM"><option value="TCR"><option value="CLT"><option value="MLR"><option value="Corporate Office"></datalist></label>
+      <label>Registered owner<input name="owner" maxlength="160"></label>
+      <label>Custodian<input name="custodian" maxlength="160"></label>
+      <label>Chassis / VIN<input name="chassis_number" maxlength="80"></label>
+      <label>Engine / motor number<input name="engine_number" maxlength="80"></label>
+      <label>Status<select name="status"><option value="active">Active</option><option value="under_repair">Under repair</option><option value="inactive">Inactive</option><option value="disposed">Disposed</option></select></label>
+      <fieldset class="wide"><legend>Additional records to track as required</legend><div class="checks"><label><input type="checkbox" name="puc_required"> PUC</label><label><input type="checkbox" name="fitness_required"> Fitness</label><label><input type="checkbox" name="permit_required"> Permit</label><label><input type="checkbox" name="road_tax_required"> Road tax</label></div><small class="muted">RC and insurance are tracked for every vehicle. Select other applicable requirements.</small></fieldset>
+      <label class="wide">Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+    </div>
+    <footer class="dialog-footer"><button type="button" data-close="vehicleDialog">Cancel</button><button class="primary" type="submit">Save vehicle</button></footer>
+  </form>
+</dialog>
+<dialog id="recordDialog">
+  <form id="recordForm">
+    <div class="dialog-header"><h2>Add or renew record</h2><button type="button" class="close" data-close="recordDialog" aria-label="Close">✕</button></div>
+    <p id="recordError" class="error" role="alert"></p>
+    <div class="form-grid">
+      <label>Category *<select name="category" id="category" required></select></label>
+      <label>Record title *<input name="title" required maxlength="160" placeholder="e.g. Comprehensive insurance"></label>
+      <label>Document / policy number<input name="number" maxlength="150"></label>
+      <label>Issuer / insurer / workshop<input name="provider" maxlength="160"></label>
+      <label>Issue / effective date<input name="valid_from" type="date"></label>
+      <label>Expiry date<input name="expires_on" type="date"></label>
+      <label>Amount (₹)<input name="amount" type="number" min="0" max="9999999999.99" step="0.01"></label>
+      <label>Insured declared value (₹)<input name="idv" type="number" min="0" max="9999999999.99" step="0.01"></label>
+      <label class="wide">Attachment<input name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png"><small class="muted">PDF, JPEG or PNG · up to 8 MiB</small></label>
+      <label class="wide">Notes<textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+    </div>
+    <footer class="dialog-footer"><button type="button" data-close="recordDialog">Cancel</button><button class="primary" type="submit">Save record</button></footer>
+  </form>
+</dialog>
+</body>
+</html>

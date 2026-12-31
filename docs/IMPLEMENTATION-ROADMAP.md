@@ -2,7 +2,7 @@
 
 **Canonical roadmap** · Baseline date: 2026-12-14 · State: **IN PROGRESS — P0 security blocker identified**
 
-Repository: `binesheb/jspl-transport-management`. Confirm project purpose, users, supported platforms, data sensitivity, integrations, constraints and lifecycle from committed evidence; do not invent scope or mark untested work complete.
+Repository: `binesheb/fleet.jayalakshmi.in` (formerly jspl-transport-management). Confirm project purpose, users, supported platforms, data sensitivity, integrations, constraints and lifecycle from committed evidence; do not invent scope or mark untested work complete.
 
 ## Industry engineering baseline
 
@@ -200,3 +200,15 @@ DEPLOY-BOOTSTRAP-001: bootstrap now resolves repository directory, avoids pullin
 Status: FIXED—UNVERIFIED for runtime/code items until the acceptance tests pass; documentation changes and static checks only verified. Reviewer: automated maintenance. No production execution or destructive operations.
 
 Verification evidence, 2026-12-25, code revision `4fe080d4dbc38f33d4d955cc4673380360fe52d7`: Exact-code [Arduino IDE Build Check #150](https://github.com/binesheb/jspl-transport-management/actions/runs/51782568594) PASS. [ESP32 Build Check #163](https://github.com/binesheb/jspl-transport-management/actions/runs/51782568627) FAIL at src/ota.cpp missing mbedtls/sha256.h; baseline [ESP32 workflow](https://github.com/binesheb/jspl-transport-management/actions/runs/50598074663) also failed. No firmware code modified; this pre-existing build blocker remains OPEN. Bash syntax verified; actual Windows launcher, Docker Compose, device, and production acceptance remain pending.
+
+
+## FLT-GAR-001 — Garage delivery track (2026-12-31)
+
+| Milestone | State | Acceptance evidence / next gate |
+|---|---|---|
+| GAR-01 | Implemented | Isolated `garage/` FastAPI service, SQLite schema, Docker named volume; no existing transport schema or endpoint changed |
+| GAR-02 | Implemented | Vehicle profile, normalized registration uniqueness, optimistic revision checks, record history and category/date/amount validation |
+| GAR-03 | Implemented | Same-origin browser portal, protected attachment download, renewal state, showroom/status search, logged cost totals |
+| GAR-04 | Local API tests passed | Run `cd garage && python -m unittest discover -s tests -v`; CI/pinned Docker and actual browser verification remain release gates |
+| GAR-05 | Pending production gate | HTTPS ingress, isolated network, secret and access policy, malware scanning, encrypted backups/restore, individual audit accountability; existing transport security blockers remain open |
+| GAR-06 | Planned | Notification delivery at 60/30/15/7/1 days, individual users/RBAC/IAM, reviewed master-data integration and mobile workflows |

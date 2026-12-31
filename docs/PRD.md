@@ -2,7 +2,7 @@
 
 **Status:** Living document  
 **Version:** 0.2.0  
-**Last updated:** 2026-09-09  
+**Last updated:** 2026-12-31  
 **Product:** Jayalakshmi DRIVE / JSPL Transport Management  
 **Primary domain:** `fleet.jayalakshmi.in`  
 
@@ -631,3 +631,16 @@ The product is successful when an authorized user can:
 8. Complete the trip with a complete audit trail.
 
 The operations team must be able to observe and intervene in the entire lifecycle from the web dashboard, including dispatch, scheduling, driver queues, trip categories and incentives.
+
+
+## FLT-GAR-001 — Garage vehicle and records register (approved 2026-12-31)
+
+- Route: `/garage/` (also accepts `/Garage` through the dashboard proxy).
+- Register company-owned, leased, hired and other vehicles; include private cars, commercial vehicles and staff buses without altering existing bus/trip or dispatch models.
+- Profile: unique normalized registration, make/model/year, type, powertrain, ownership, registered owner, custodian, showroom, chassis/VIN, engine/motor number, status, notes.
+- Records: RC, insurance, PUC, fitness, permit, road tax, warranty, purchase, finance, hypothecation, NOC, service, repair, claim and other; capture number, issuer, effective/expiry dates, amount, IDV, notes and optional PDF/JPEG/PNG up to 8 MiB.
+- Renewals: newest posted entry per renewable category is current; retain earlier records. Classify missing, unknown, not yet valid, expired, due within 60 days and valid. RC/insurance always tracked; additional required categories configured per vehicle. These are operational indicators, not legal determinations.
+- Dashboard: fleet/status counts, showroom distribution/search/filter, renewal counts (active/under-repair), logged insurance and maintenance totals, per-vehicle profile/history.
+- Access: isolated pilot administrator credential; no public access or default secret. Future named accounts, showroom scoping, central IAM/SSO and permission matrix require approval.
+- Acceptance: normalized registration unique, lost updates rejected, records and attachments persist, unauthorized reads/writes/downloads denied, record version history retained, expired/due/missing boundaries correct, no regression in transport contracts. Responsive test and deployment/restore/security gateways before production.
+- Later: targeted 60/30/15/7/1-day reminder notifications, per-user access and tamper-resistant auditing, document malware scanning, verified master-data linkage to existing bus/dispatch and corporate IAM, financial reconciliation, mobile Garage workflow. No source records in the public repository.

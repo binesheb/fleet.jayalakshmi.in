@@ -1,0 +1,44 @@
+# FLT-GAR-001 — Jayalakshmi Garage
+
+Pilot version 0.1.0 · route `/garage/` · source of truth: [PRD](PRD.md).
+
+## What is available
+
+- Vehicle master with registration normalization, type, make, model, powertrain, ownership, assigned showroom, custodian, identifiers and lifecycle status.
+- Append-only RC, insurance, PUC, fitness, permits, road tax, warranty, purchase/finance, hypothecation, NOC, repair, service, claim and other record entries. Each entry supports a reference number, provider, issue/effective and expiry dates, amount, IDV, notes and an optional file.
+- PDF, PNG and JPEG attachments (8 MiB max), downloadable after authentication. No inline preview. File and media signature are validated; this is not malware scanning.
+- Current renewal entry = latest submitted record per renewable category. Enter older history before current renewal; correct mistakes by submitting an explicitly labelled replacement record. The old entry remains available. Future-dated current records are shown as not yet valid rather than silently counted as valid.
+- Days calculated using Asia/Kolkata: expired before today; due 0–60 days including today; valid beyond 60; missing or unknown dates flagged. RC/insurance tracked for all profiles, other applicability explicitly selected by operator. The dashboard excludes inactive/disposed profiles from renewal counts.
+- Expenditure is the sum of all logged insurance premiums and service/repair amounts, not a finance ledger, deduplicated expense report, or period-specific actual spend. Do not use for accounting without reconciliation.
+- History records vehicle creation, field edits and appended records under the configured pilot administrator identity.
+- Garage is isolated from the transport PoC. Existing bus, trip, device and dispatch registrations are not imported or synchronized automatically; matching registrations need operator reconciliation before a future master-data integration.
+
+## Local development test (synthetic data only)
+
+```sh
+cd garage
+python -m pip install -r requirements.txt httpx==0.28.1
+python -m unittest discover -s tests -v
+```
+
+For a temporary isolated preview, set `GARAGE_ADMIN_USER` and a **unique, random ASCII password of at least 24 characters** through the shell environment, set `GARAGE_DB_PATH` to a temporary SQLite path, then run `uvicorn app:app --host 127.0.0.1 --port 8000` from `garage/`. Open `http://127.0.0.1:8000/garage/`. Never use actual company records on a non-TLS test instance.
+
+## Docker deployment preparation
+
+Garage is part of both existing Compose configurations. It has no directly published host port; the dashboard Nginx container proxies `/garage/` to the Garage service. Existing transport endpoint and firmware paths are unchanged.
+
+1. Back up existing data and review `docker-compose.yml` or the existing PoC compose file. Keep the original Compose project name/volume names.
+2. Add `GARAGE_ADMIN_USER` and a unique high-entropy `GARAGE_ADMIN_PASSWORD` to the existing protected server `.env` (never commit it or put it in command history). Empty or short passwords disable Garage. Keep the secret in the approved vault and restrict host access. Rotate at handover.
+3. On the private test network, run `docker compose config --quiet` and `docker compose up -d --build garage dashboard` using the same Compose file/project as the existing deployment. Do not remove existing volumes.
+4. Verify `docker compose ps`, Garage health and dashboard access. Ensure `/garage/` is denied without credentials and that the existing transport dashboard still loads. Test one synthetic vehicle and attachment, then confirm expiry handling, authenticated download and a container restart.
+5. Configure the existing HTTPS reverse proxy (valid Let's Encrypt certificate for fleet.jayalakshmi.in) to forward the Garage path to the dashboard port without stripping the prefix. Do not allow public HTTP or public access to the old unauthenticated API/MQTT. Prefer private VPN/allowlist and authentication rate limiting. Preserve credentials only over trusted ingress; explicitly test unauthenticated/invalid credentials and TLS.
+
+**Production hold:** Existing transport findings in [security roadmap](SECURITY-REMEDIATION-ROADMAP.md) remain open. Garage's pilot uses one Basic-auth administrator, not individual role-based sessions. Do not expose on the public internet or load real records until the organization approves access policy, HTTPS, network isolation, rate limits, malware scanning, encrypted data/backup storage, tested recovery and named accountability. Basic auth doesn't provide a reliable web logout; close the browser session or clear stored credentials. No notification delivery, no IAM and no Android Garage app yet.
+
+## Storage, backup and recovery
+
+SQLite database and attachments share one transaction boundary, stored at `/data/garage.sqlite3` on named volume `garage_data`. Keep the volume on local, reliable storage, owned by container UID 10001; do not place the active SQLite WAL database on a network filesystem. Retain backups per corporate policy and encrypt them off-host. Do not copy just the SQLite main file while it is live: use the SQLite online backup API or stop Garage first and capture the volume including WAL/SHM files. Restore into an isolated test environment, verify `PRAGMA integrity_check`, counts and sampled document SHA-256 digests, then rehearse switching the volume back. Do not execute `docker compose down -v`.
+
+## Access roadmap
+
+The permission design is deliberately deferred. Replace the pilot single credential with named, role-based identities and showroom scope through central IAM before broad rollout. Add audit retention, tamper-resistant logging, notification scheduling (60/30/15/7/1 days), secure document scanning, and integration with transport/finance masters as subsequent work.
