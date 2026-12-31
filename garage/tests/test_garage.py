@@ -71,6 +71,26 @@ class GarageTests(unittest.TestCase):
         self.assertEqual(self.client.get("/garage/api/vehicles").status_code, 401)
         self.assertEqual(len(self.client.get("/garage/api/vehicles", auth=self.auth).json()), 1)
 
+    def test_lan_preview_requires_trusted_proxy_and_lan(self):
+        from fastapi.testclient import TestClient
+        preview_path = str(Path(self.temp.name) / "garage-lan-preview.sqlite3")
+        env = {"GARAGE_LAN_PREVIEW":"1", "GARAGE_PREVIEW_DB_PATH":preview_path,
+               "GARAGE_LAN_PROXY_IP":"172.22.1.8", "GARAGE_LAN_CIDR":"192.168.160.0/24"}
+        with patch.dict(os.environ, env):
+            with TestClient(app, base_url="https://fleet.jayalakshmi.in", client=("172.22.1.8", 32000)) as proxy:
+                allowed = {"X-Garage-Preview-Client":"192.168.160.20"}
+                self.assertEqual(proxy.get("/garage/", headers=allowed).status_code, 200)
+                self.assertEqual(proxy.get("/garage/api/vehicles", headers=allowed).json(), [])
+                self.assertEqual(proxy.post("/garage/api/vehicles",json=self.v,headers={**allowed,**self.headers}).status_code,201)
+                for headers in ({}, {"X-Garage-Preview-Client":"8.8.8.8"},
+                                {"X-Garage-Preview-Client":"192.168.160.20,8.8.8.8"},
+                                {"X-Forwarded-For":"192.168.160.20"},
+                                {**allowed,"Host":"wrong.example"}):
+                    self.assertEqual(proxy.get("/garage/api/vehicles", headers=headers).status_code,403)
+            with TestClient(app, base_url="https://fleet.jayalakshmi.in", client=("172.22.1.9", 32000)) as other:
+                self.assertEqual(other.get("/garage/api/vehicles",headers=allowed).status_code,403)
+        self.assertEqual(self.client.get("/garage/api/vehicles",auth=self.auth).json(), [])
+
     def test_lifecycle_validation_and_persistence(self):
         v = self.create()
         self.assertEqual(v["registration"], "KL01AB1234")

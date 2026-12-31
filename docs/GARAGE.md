@@ -56,3 +56,19 @@ SQLite database and attachments share one transaction boundary, stored at `/data
 ## Access roadmap
 
 The permission design is deliberately deferred. Replace the pilot single credential with named, role-based identities and showroom scope through central IAM before broad rollout. Add audit retention, tamper-resistant logging, notification scheduling (60/30/15/7/1 days), secure document scanning, and integration with transport/finance masters as subsequent work.
+
+
+## Optional LAN HTTPS preview on fleet.jayalakshmi.in
+
+After DNS resolves to the JSPL server, the server operator can run
+`sudo bash deploy-garage-lan.sh APPROVED_PRIVATE_IPV4_CIDR`. It binds a separate
+sample-data-only service to the Mailcow bridge port 3007 while preserving the
+loopback preview. Both Nginx and Garage deny non-LAN requests; Garage also
+requires the immediate trusted proxy address and an overwritten client-IP
+header. No login is required from that selected LAN. Public clients get 403.
+Do not enter real records in this preview. The script uses a dedicated Let's
+Encrypt certificate via HTTP-01 and does not replace Mailcow's shared certificate.
+It validates Nginx before reloading and restores its own vhost on failure.
+Renew the dedicated certificate periodically using `sudo bash deploy-garage-lan.sh renew`.
+If the proxy container IP changes, rerun deployment; until then the app denies
+access rather than accepting requests from an unknown proxy.

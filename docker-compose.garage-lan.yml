@@ -1,0 +1,21 @@
+# Dedicated, synthetic-data-only HTTPS preview behind a trusted LAN ingress.
+services:
+  garage:
+    build: ./garage
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GARAGE_LAN_PREVIEW: "1"
+      GARAGE_LAN_CIDR: ${GARAGE_LAN_CIDR:?Set private LAN subnet}
+      GARAGE_LAN_PROXY_IP: ${GARAGE_LAN_PROXY_IP:?Set reverse proxy address}
+      GARAGE_PREVIEW_DB_PATH: /data/garage-lan-preview.sqlite3
+    command: ["uvicorn", "app:app", "--host", "${GARAGE_LAN_BIND_IP:?Set private bridge address}", "--port", "3007", "--no-proxy-headers"]
+    volumes:
+      - garage_lan_preview_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://${GARAGE_LAN_BIND_IP}:3007/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  garage_lan_preview_data:

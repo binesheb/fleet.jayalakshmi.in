@@ -2,9 +2,9 @@ name: Garage tests
 on:
   push:
     branches: [main]
-    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', '.github/workflows/garage-test.yml']
+    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', 'deploy-garage-lan.sh', 'deploy/nginx/**', '.github/workflows/garage-test.yml']
   pull_request:
-    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', '.github/workflows/garage-test.yml']
+    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', 'deploy-garage-lan.sh', 'deploy/nginx/**', '.github/workflows/garage-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +34,8 @@ jobs:
           docker compose -f docker-compose.poc.yml config --quiet
           docker compose -f docker-compose.garage-preview.yml config --quiet
           bash -n install-garage.sh
+          bash -n deploy-garage-lan.sh
+          GARAGE_LAN_CIDR=192.168.160.0/24 GARAGE_LAN_PROXY_IP=172.22.1.8 GARAGE_LAN_BIND_IP=172.22.1.1 docker compose -f docker-compose.garage-lan.yml config --quiet
 
   browser-smoke:
     runs-on: ubuntu-24.04

@@ -2,6 +2,7 @@
 import base64
 import binascii
 import hashlib
+import ipaddress
 import json
 import os
 import secrets
@@ -53,7 +54,7 @@ def today():
 
 
 def local_preview():
-    return os.getenv("GARAGE_LOCAL_PREVIEW", "") == "1"
+    return os.getenv("GARAGE_LOCAL_PREVIEW", "") == "1" or os.getenv("GARAGE_LAN_PREVIEW", "") == "1"
 
 
 @contextmanager
@@ -81,6 +82,20 @@ basic = HTTPBasic(auto_error=False, realm="Jayalakshmi Garage")
 
 
 def authenticate(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
+    if os.getenv("GARAGE_LAN_PREVIEW", "") == "1":
+        # Only the explicitly trusted reverse proxy may authorize a private LAN
+        # request. Uvicorn runs with --no-proxy-headers. Do not trust XFF.
+        try:
+            proxy = ipaddress.ip_address(os.environ["GARAGE_LAN_PROXY_IP"])
+            network = ipaddress.ip_network(os.environ["GARAGE_LAN_CIDR"], strict=True)
+            peer = ipaddress.ip_address(request.client.host if request.client else "")
+            client = ipaddress.ip_address(request.headers.get("X-Garage-Preview-Client", ""))
+        except (KeyError, ValueError):
+            raise HTTPException(403, "LAN preview access denied") from None
+        if (not network.is_private or not proxy.is_private or peer != proxy
+                or client not in network or request.url.hostname != "fleet.jayalakshmi.in"):
+            raise HTTPException(403, "LAN preview access denied")
+        return "lan-preview"
     if local_preview():
         # This is deliberately limited to a direct loopback connection and a
         # loopback Host. The standalone compose binds 127.0.0.1 and disables
