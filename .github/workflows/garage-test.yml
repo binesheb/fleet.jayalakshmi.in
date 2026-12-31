@@ -34,7 +34,7 @@ jobs:
           docker compose -f docker-compose.poc.yml config --quiet
 
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       POSTGRES_PASSWORD: ci-example-only
