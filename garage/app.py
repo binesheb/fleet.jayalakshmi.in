@@ -14,7 +14,7 @@ from typing import Literal
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -52,9 +52,15 @@ def today():
     return datetime.now(IST).date()
 
 
+def local_preview():
+    return os.getenv("GARAGE_LOCAL_PREVIEW", "") == "1"
+
+
 @contextmanager
 def db():
-    path = Path(os.getenv("GARAGE_DB_PATH", "/data/garage.sqlite3"))
+    # A no-login preview must never open the normal Garage database.
+    path = Path(os.getenv("GARAGE_PREVIEW_DB_PATH", "/data/garage-preview.sqlite3")
+                if local_preview() else os.getenv("GARAGE_DB_PATH", "/data/garage.sqlite3"))
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path, timeout=10)
     connection.row_factory = sqlite3.Row
@@ -74,7 +80,17 @@ app = FastAPI(title="Jayalakshmi Garage", version="0.1.0", docs_url=None,
 basic = HTTPBasic(auto_error=False, realm="Jayalakshmi Garage")
 
 
-def authenticate(credentials: HTTPBasicCredentials | None = Depends(basic)):
+def authenticate(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
+    if local_preview():
+        # This is deliberately limited to a direct loopback connection and a
+        # loopback Host. The standalone compose binds 127.0.0.1 and disables
+        # proxy headers; never publish or reverse-proxy this demo.
+        if (not request.client or request.client.host not in {"127.0.0.1", "::1"}
+                or request.url.hostname not in {"127.0.0.1", "::1", "localhost"}
+                or any(h in request.headers for h in
+                       ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto"))):
+            raise HTTPException(403, "Local preview is accessible only directly on this server.")
+        return "local-preview"
     user = os.getenv("GARAGE_ADMIN_USER", "garage-admin")
     password = os.getenv("GARAGE_ADMIN_PASSWORD", "")
     if not user or len(password) < 24 or not password.isascii() or not user.isascii():
@@ -286,8 +302,20 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/", include_in_schema=False)
+@app.get("/Garage", include_in_schema=False)
+@app.get("/Garage/", include_in_schema=False)
+def root_redirect():
+    return RedirectResponse("/garage/", status_code=308)
+
+
 @app.get("/garage/", dependencies=[Depends(authenticate)])
 def home():
+    if local_preview():
+        page = (STATIC / "index.html").read_text(encoding="utf-8")
+        page = page.replace("<main>", '<main><p class="notice error" role="status">'
+                            'Private preview — use sample data only. Do not enter real vehicle documents.</p>', 1)
+        return HTMLResponse(page)
     return FileResponse(STATIC / "index.html")
 
 

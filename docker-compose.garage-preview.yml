@@ -1,0 +1,20 @@
+# Local server preview only; never publish via an internet-facing reverse proxy.
+# Dedicated project and volume, so production Garage / transport data are not used.
+services:
+  garage:
+    build: ./garage
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GARAGE_LOCAL_PREVIEW: "1"
+      GARAGE_PREVIEW_DB_PATH: /data/garage-preview.sqlite3
+    command: ["uvicorn", "app:app", "--host", "127.0.0.1", "--port", "3007", "--no-proxy-headers"]
+    volumes:
+      - garage_preview_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3007/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  garage_preview_data:

@@ -54,6 +54,23 @@ class GarageTests(unittest.TestCase):
             self.assertEqual(self.client.get("/garage/api/vehicles",auth=self.auth).status_code,503)
         self.assertEqual(self.client.get("/health").status_code,200)
 
+    def test_local_preview_is_loopback_only_and_separate(self):
+        from fastapi.testclient import TestClient
+        preview_path = str(Path(self.temp.name) / "garage-preview.sqlite3")
+        self.create()
+        with patch.dict(os.environ, {"GARAGE_LOCAL_PREVIEW": "1", "GARAGE_PREVIEW_DB_PATH": preview_path}):
+            with TestClient(app, base_url="http://localhost:3007", client=("127.0.0.1", 32000)) as local:
+                self.assertEqual(local.get("/garage/").status_code, 200)
+                self.assertIn("Private preview", local.get("/garage/").text)
+                self.assertEqual(local.get("/garage/api/vehicles").json(), [])
+                self.assertEqual(local.post("/garage/api/vehicles", json=self.v, headers=self.headers).status_code, 201)
+                self.assertEqual(local.get("/garage/api/vehicles", headers={"Host": "fleet.jayalakshmi.in"}).status_code, 403)
+                self.assertEqual(local.get("/garage/api/vehicles", headers={"X-Forwarded-For": "127.0.0.1"}).status_code, 403)
+            with TestClient(app, base_url="http://localhost:3007", client=("192.0.2.2", 32000)) as external:
+                self.assertEqual(external.get("/garage/api/vehicles").status_code, 403)
+        self.assertEqual(self.client.get("/garage/api/vehicles").status_code, 401)
+        self.assertEqual(len(self.client.get("/garage/api/vehicles", auth=self.auth).json()), 1)
+
     def test_lifecycle_validation_and_persistence(self):
         v = self.create()
         self.assertEqual(v["registration"], "KL01AB1234")

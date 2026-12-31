@@ -2,9 +2,9 @@ name: Garage tests
 on:
   push:
     branches: [main]
-    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', '.github/workflows/garage-test.yml']
+    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', '.github/workflows/garage-test.yml']
   pull_request:
-    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', '.github/workflows/garage-test.yml']
+    paths: ['garage/**', 'dashboard/**', 'docker-compose*.yml', 'install-garage.sh', '.github/workflows/garage-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,8 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose -f docker-compose.poc.yml config --quiet
+          docker compose -f docker-compose.garage-preview.yml config --quiet
+          bash -n install-garage.sh
 
   browser-smoke:
     runs-on: ubuntu-24.04
@@ -78,3 +80,20 @@ jobs:
       - name: Stop temporary CI containers
         if: always()
         run: docker compose down -v
+
+  standalone-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install private Garage preview
+        run: bash install-garage.sh
+      - name: Verify no login and protected preview boundary
+        run: |
+          curl --fail --silent http://127.0.0.1:3007/garage/api/vehicles | grep -Fx '[]'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: fleet.jayalakshmi.in' http://127.0.0.1:3007/garage/api/vehicles)" = 403
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 127.0.0.1' http://127.0.0.1:3007/garage/api/vehicles)" = 403
+          ss -H -ltn 'sport = :3007' | grep '127.0.0.1:3007'
+      - name: Clean up temporary CI preview
+        if: always()
+        run: docker compose -p jspl-garage-preview -f docker-compose.garage-preview.yml down -v

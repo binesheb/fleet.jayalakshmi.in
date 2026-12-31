@@ -7,6 +7,7 @@ The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`).
 ## [Unreleased]
 
 ### Added
+- Dedicated no-login, loopback-only Garage preview installer on port 3007 with separate sample-data storage.
 - FLT-GAR-001: isolated, administrator-protected Garage vehicle register at `/garage/`.
 - Vehicle profile editing with revision checks, append-only document/record history,
   renewal status, PDF/JPEG/PNG downloads, site filtering and logged expenditure.

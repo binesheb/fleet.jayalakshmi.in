@@ -23,6 +23,20 @@ python -m unittest discover -s tests -v
 
 For a temporary isolated preview, set `GARAGE_ADMIN_USER` and a **unique, random ASCII password of at least 24 characters** through the shell environment, set `GARAGE_DB_PATH` to a temporary SQLite path, then run `uvicorn app:app --host 127.0.0.1 --port 8000` from `garage/`. Open `http://127.0.0.1:8000/garage/`. Never use actual company records on a non-TLS test instance.
 
+## One-command local preview (no login, port 3007)
+
+On the existing Linux server, from the checked-out repository:
+
+```sh
+bash install-garage.sh
+```
+
+The installer builds only Garage, uses a dedicated project and preview-only SQLite volume, and binds 127.0.0.1:3007. It verifies the preview page loads and a non-loopback Host is rejected. Re-running it preserves preview data and will not start, delete or reconfigure the legacy transport stack. No login or admin/admin is needed. The preview is only for synthetic records; do not expose the port or reverse-proxy it, or upload real vehicle/insurance documents. To view from another computer, use an authorized SSH tunnel to the server:
+```sh
+ssh -L 3007:127.0.0.1:3007 root@YOUR_SERVER
+```
+Open http://127.0.0.1:3007/garage/ in the local browser. The normal authenticated Garage remains unchanged and uses a separate database.
+
 ## Docker deployment preparation
 
 Garage is part of both existing Compose configurations. It has no directly published host port; the dashboard Nginx container proxies `/garage/` to the Garage service. Existing transport endpoint and firmware paths are unchanged.
