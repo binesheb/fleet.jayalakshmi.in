@@ -12,7 +12,6 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
-from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
@@ -24,7 +23,7 @@ MAX_FILE = 8 * 1024 * 1024
 MAX_BODY = 12 * 1024 * 1024
 RENEWABLE = ("rc", "insurance", "puc", "fitness", "permit", "road_tax", "warranty")
 CATEGORY = (*RENEWABLE, "purchase", "finance", "hypothecation", "noc", "service", "repair", "claim", "other")
-IST = ZoneInfo("Asia/Kolkata")
+IST = timezone(timedelta(hours=5, minutes=30))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS vehicles (
     id INTEGER PRIMARY KEY, registration TEXT NOT NULL UNIQUE,

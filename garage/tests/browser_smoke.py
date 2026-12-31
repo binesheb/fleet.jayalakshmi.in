@@ -1,0 +1,91 @@
+"""Browser/Compose smoke test using only synthetic records on an ephemeral CI deployment."""
+import os
+from datetime import datetime, timedelta, timezone
+
+from playwright.sync_api import expect, sync_playwright
+
+base = os.environ.get("GARAGE_TEST_BASE_URL", "http://127.0.0.1:18080")
+password = os.environ["GARAGE_ADMIN_PASSWORD"]
+user = os.environ.get("GARAGE_ADMIN_USER", "garage-ci")
+
+
+def main():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        # Verify unauthenticated access is rejected and uppercase path is redirected.
+        request = p.request.new_context()
+        try:
+            assert request.get(base + "/garage/api/vehicles").status == 401
+            assert request.get(base + "/Garage", max_redirects=0).status == 308
+        finally:
+            request.dispose()
+
+        page = browser.new_page(
+            viewport={"width": 1440, "height": 1000},
+            http_credentials={"username": user, "password": password},
+            accept_downloads=True,
+        )
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(base + "/garage/")
+        expect(page.locator("#total")).to_have_text("0")
+
+        page.get_by_role("button", name="+ Add vehicle").click()
+        page.get_by_label("Registration number *", exact=True).fill("KL 99 XX 9999")
+        page.get_by_label("Make *", exact=True).fill("Example")
+        page.get_by_label("Model *", exact=True).fill("Electric Car")
+        page.get_by_label("Fuel / powertrain").select_option("electric")
+        page.get_by_label("Showroom / location *").fill("PVM")
+        page.get_by_label("Custodian").fill("Sample Custodian")
+        page.get_by_role("button", name="Save vehicle").click()
+        expect(page.locator("#regTitle")).to_have_text("KL99XX9999")
+        expect(page.locator("#total")).to_have_text("1")
+
+        page.get_by_role("button", name="+ Add record").click()
+        page.get_by_label("Category *").select_option("insurance")
+        page.get_by_label("Record title *").fill("Sample insurance")
+        page.get_by_label("Document / policy number").fill("DEMO-POLICY")
+        day = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+        page.get_by_label("Expiry date").fill((day + timedelta(days=20)).isoformat())
+        page.get_by_label("Amount (₹)").fill("12345")
+        page.locator('input[name="attachment"]').set_input_files(
+            {"name": "test.pdf", "mimeType": "application/pdf",
+             "buffer": b"%PDF-1.4\nDEMO\n%%EOF"}
+        )
+        page.get_by_role("button", name="Save record").click()
+        expect(page.get_by_text("Sample insurance", exact=True)).to_be_visible()
+        expect(page.locator("#dueCount")).to_have_text("1")
+        expect(page.locator("#insuranceTotal")).to_have_text("₹12,345.00")
+
+        with page.expect_download() as download:
+            page.get_by_role("link", name="Download test.pdf").click()
+        assert download.value.suggested_filename == "test.pdf"
+        page.get_by_role("button", name="Edit profile").click()
+        page.get_by_label("Status", exact=True).select_option("under_repair")
+        page.get_by_role("button", name="Save vehicle").click()
+        expect(page.locator("#repairCount")).to_have_text("1")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path="garage-desktop.png", full_page=True)
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.reload()
+        expect(page.locator("#total")).to_have_text("1")
+        page.locator(".vehicle-item").first.click()
+        expect(page.locator("#regTitle")).to_have_text("KL99XX9999")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path="garage-mobile.png", full_page=True)
+        page.get_by_role("button", name="+ Add record").click()
+        expect(page.locator("#recordDialog")).to_be_visible()
+        assert page.evaluate("document.querySelector('dialog[open]').getBoundingClientRect().width <= innerWidth")
+        page.screenshot(path="garage-mobile-form.png")
+        assert not errors, errors
+
+        # Transport dashboard remains accessible through the original root route.
+        page.goto(base + "/")
+        expect(page.get_by_text("JSPL Transport Management", exact=True)).to_be_visible()
+        browser.close()
+    print("Browser smoke passed: proxy, authentication, CRUD, uploads, downloads, reload, responsive layout.")
+
+
+if __name__ == "__main__":
+    main()

@@ -209,6 +209,6 @@ Verification evidence, 2026-12-25, code revision `4fe080d4dbc38f33d4d955cc467338
 | GAR-01 | Implemented | Isolated `garage/` FastAPI service, SQLite schema, Docker named volume; no existing transport schema or endpoint changed |
 | GAR-02 | Implemented | Vehicle profile, normalized registration uniqueness, optimistic revision checks, record history and category/date/amount validation |
 | GAR-03 | Implemented | Same-origin browser portal, protected attachment download, renewal state, showroom/status search, logged cost totals |
-| GAR-04 | Local API tests passed | Run `cd garage && python -m unittest discover -s tests -v`; CI/pinned Docker and actual browser verification remain release gates |
+| GAR-04 | API/Compose checks passed | Run `cd garage && python -m unittest discover -s tests -v`; isolated Compose browser-smoke workflow added for container and responsive verification |
 | GAR-05 | Pending production gate | HTTPS ingress, isolated network, secret and access policy, malware scanning, encrypted backups/restore, individual audit accountability; existing transport security blockers remain open |
 | GAR-06 | Planned | Notification delivery at 60/30/15/7/1 days, individual users/RBAC/IAM, reviewed master-data integration and mobile workflows |

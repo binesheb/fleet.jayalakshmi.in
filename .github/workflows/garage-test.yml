@@ -32,3 +32,49 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose -f docker-compose.poc.yml config --quiet
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: ci-example-only
+      DATABASE_URL: postgresql+psycopg://transport:ci-example-only@db:5432/transport
+      DASHBOARD_PORT: "18080"
+      GARAGE_ADMIN_USER: garage-ci
+      COMPOSE_PROJECT_NAME: garage-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare temporary CI credential
+        run: |
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$secret"
+          echo "GARAGE_ADMIN_PASSWORD=$secret" >> "$GITHUB_ENV"
+      - name: Build and start isolated Garage and dashboard containers
+        run: |
+          docker compose up -d --no-deps --build garage dashboard
+          for attempt in $(seq 1 30); do
+            status="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/garage/api/vehicles || true)"
+            [ "$status" = "401" ] && exit 0
+            sleep 2
+          done
+          docker compose ps
+          exit 1
+      - name: Install browser testing dependencies
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Verify desktop and mobile workflows
+        run: python garage/tests/browser_smoke.py
+      - name: Attach synthetic-data layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: garage-browser-layouts
+          path: garage-*.png
+          if-no-files-found: ignore
+      - name: Stop temporary CI containers
+        if: always()
+        run: docker compose down -v
