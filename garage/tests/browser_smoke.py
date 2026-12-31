@@ -61,7 +61,8 @@ def main():
             page.get_by_role("link", name="Download test.pdf").click()
         assert download.value.suggested_filename == "test.pdf"
         page.get_by_role("button", name="Edit profile").click()
-        page.get_by_label("Status", exact=True).select_option("under_repair")
+        expect(page.locator("#vehicleDialog")).to_be_visible()
+        page.locator('#vehicleForm select[name="status"]').select_option("under_repair")
         page.get_by_role("button", name="Save vehicle").click()
         expect(page.locator("#repairCount")).to_have_text("1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
