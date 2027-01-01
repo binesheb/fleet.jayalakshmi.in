@@ -212,3 +212,7 @@ Verification evidence, 2026-12-25, code revision `4fe080d4dbc38f33d4d955cc467338
 | GAR-04 | API/Compose checks passed | Run `cd garage && python -m unittest discover -s tests -v`; isolated Compose browser-smoke workflow added for container and responsive verification |
 | GAR-05 | Pending production gate | HTTPS ingress, isolated network, secret and access policy, malware scanning, encrypted backups/restore, individual audit accountability; existing transport security blockers remain open |
 | GAR-06 | Planned | Notification delivery at 60/30/15/7/1 days, individual users/RBAC/IAM, reviewed master-data integration and mobile workflows |
+
+### FLT-GAR-001A — Staff-record durability rehearsal (1 Jan 2027)
+
+Existing authenticated Garage pilot and retention/recovery requirements. Owner clarified real staff must save records permanently; keep the separate sample-only preview and the production access gate. Extend tests only to cover SQLite online backup into an isolated restore file, integrity check, identical registration/revisions/record/history and file SHA-256, plus denied unauthorized reads, writes and download. Existing ephemeral CI browser test re-creates only the specified garage-ci Garage and dashboard services with the same volume, and rechecks exact API evidence. No real records, access policy, live production deployment or schema changes. Exact CI verification pending.

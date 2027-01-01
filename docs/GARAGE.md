@@ -72,3 +72,8 @@ It validates Nginx before reloading and restores its own vhost on failure.
 Renew the dedicated certificate periodically using `sudo bash deploy-garage-lan.sh renew`.
 If the proxy container IP changes, rerun deployment; until then the app denies
 access rather than accepting requests from an unknown proxy.
+
+
+## Staff-record durability qualification (synthetic only)
+
+The owner clarified that the real staff Garage must retain records permanently; the separate no-login preview remains synthetic-only and does not establish real-data access policy. The existing test suite now rehearses SQLite online backup into an isolated file, checks integrity, restores registration, revision, record and history, compares attachment SHA-256 and rejects unauthorized read/write/download. Existing CI-only browser smoke re-creates the named disposable Garage and dashboard services with their retained volume, checks the same vehicle, history and uploaded document digest and verifies authentication again. Neither rehearsal permits real-record access or changes the production deployment. Production ingress/access, backup encryption/retention, named identities and actual recovery drill remain separate.

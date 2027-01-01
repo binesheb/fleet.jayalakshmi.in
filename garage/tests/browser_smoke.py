@@ -1,8 +1,11 @@
 """Browser/Compose smoke test using only synthetic records on an ephemeral CI deployment."""
 import os
+import hashlib
+import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
 
 base = os.environ.get("GARAGE_TEST_BASE_URL", "http://127.0.0.1:18080")
 password = os.environ["GARAGE_ADMIN_PASSWORD"]
@@ -85,6 +88,52 @@ def main():
         page.goto(base + "/")
         expect(page.get_by_text("JSPL Transport Management", exact=True)).to_be_visible()
         browser.close()
+        # Re-create only the specifically named, ephemeral CI Garage and dashboard services. Never do this
+        # from a manual test or against a non-local production address.
+        if os.environ.get("CI") == "true":
+            assert os.environ.get("COMPOSE_PROJECT_NAME") == "garage-ci"
+            assert base == "http://127.0.0.1:18080"
+            authenticated = p.request.new_context(http_credentials={"username": user, "password": password})
+            anonymous = p.request.new_context()
+            try:
+                listing = authenticated.get(base + "/garage/api/vehicles")
+                assert listing.ok
+                vehicles = listing.json()
+                assert len(vehicles) == 1 and vehicles[0]["registration"] == "KL99XX9999"
+                url = f"{base}/garage/api/vehicles/{vehicles[0]['id']}"
+                before = authenticated.get(url).json()
+                assert len(before["records"]) == 1
+                assert len(before["history"]) == 3
+                document = before["records"][0]
+                file_url = f"{url}/records/{document['id']}/file"
+                payload = b"%PDF-1.4\nDEMO\n%%EOF"
+                digest = hashlib.sha256(payload).hexdigest()
+                assert document["digest"] == digest
+                assert hashlib.sha256(authenticated.get(file_url).body()).hexdigest() == digest
+                subprocess.run(["docker", "compose", "-p", "garage-ci", "up", "-d",
+                                "--no-deps", "--force-recreate", "garage", "dashboard"], check=True, timeout=120)
+                for _ in range(30):
+                    try:
+                        if anonymous.get(base + "/garage/api/vehicles", timeout=5000).status == 401:
+                            break
+                    except PlaywrightError:
+                        pass  # Expected while the disposable proxy restarts.
+                    time.sleep(2)
+                else:
+                    raise AssertionError("Garage did not return after re-create")
+                after = authenticated.get(url).json()
+                for field in ("vehicle", "records", "history", "logged_amounts"):
+                    assert after[field] == before[field], field
+                assert len(authenticated.get(base + "/garage/api/vehicles").json()) == 1
+                assert hashlib.sha256(authenticated.get(file_url).body()).hexdigest() == digest
+                assert anonymous.get(url).status == 401
+                assert anonymous.get(file_url).status == 401
+                assert anonymous.post(url + "/records", data={"category": "rc", "title": "Denied"},
+                                      headers={"X-Garage-Request": "1"}).status == 401
+            finally:
+                authenticated.dispose()
+                anonymous.dispose()
+            print("CI Garage re-create passed: same vehicle, record, history, attachment digest and authentication.")
     print("Browser smoke passed: proxy, authentication, CRUD, uploads, downloads, reload, responsive layout.")
 
 

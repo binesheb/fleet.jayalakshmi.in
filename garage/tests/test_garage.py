@@ -1,4 +1,7 @@
 import base64
+import hashlib
+import sqlite3
+from contextlib import closing
 import os
 import tempfile
 import unittest
@@ -140,6 +143,48 @@ class GarageTests(unittest.TestCase):
         self.assertEqual(response.headers["Cache-Control"],"no-store")
         other = self.create("KL01AB9999")
         self.assertEqual(self.client.get(endpoint.replace(path,f"/garage/api/vehicles/{other['id']}"),auth=self.auth).status_code,404)
+
+    def test_sqlite_backup_restore_preserves_records_and_attachment(self):
+        vehicle = self.create()
+        url = f"/garage/api/vehicles/{vehicle['id']}"
+        changes = {**self.v, "status": "under_repair", "revision": 1}
+        self.assertEqual(self.client.put(url, json=changes, auth=self.auth,
+                                         headers=self.headers).status_code, 200)
+        raw = b"%PDF-1.4\nSYNTHETIC RC\n%%EOF"
+        record = self.post(url + "/records", {
+            "category": "rc", "title": "Synthetic RC", "filename": "rc.pdf",
+            "file_base64": base64.b64encode(raw).decode()
+        })
+        self.assertEqual(record.status_code, 201, record.text)
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(record.json()["digest"], digest)
+        download = f"{url}/records/{record.json()['id']}/file"
+        expected = self.client.get(url, auth=self.auth).json()
+        self.assertEqual(expected["vehicle"]["registration"], "KL01AB1234")
+        self.assertEqual(expected["vehicle"]["revision"], 2)
+        self.assertEqual(len(expected["records"]), 1)
+        self.assertEqual(len(expected["history"]), 3)
+        self.assertEqual(hashlib.sha256(self.client.get(download, auth=self.auth).content).hexdigest(), digest)
+
+        # Use the online backup API rather than copying a live WAL database file.
+        restored = str(Path(self.temp.name) / "restored.sqlite3")
+        with closing(sqlite3.connect(self.db_path)) as source, closing(sqlite3.connect(restored)) as target:
+            source.backup(target)
+            self.assertEqual(target.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        self.create("KL99XX8888")  # proves the two stores are independent after backup.
+        with patch.dict(os.environ, {"GARAGE_DB_PATH": restored}):
+            with TestClient(app) as reopened:
+                self.assertEqual(reopened.get(url).status_code, 401)
+                self.assertEqual(reopened.post(url + "/records", json={"category": "rc", "title": "Denied"},
+                                               headers=self.headers).status_code, 401)
+                self.assertEqual(reopened.get(download).status_code, 401)
+                saved = reopened.get(url, auth=self.auth).json()
+                for field in ("vehicle", "records", "history", "logged_amounts"):
+                    self.assertEqual(saved[field], expected[field])
+                self.assertEqual(len(reopened.get("/garage/api/vehicles", auth=self.auth).json()), 1)
+                response = reopened.get(download, auth=self.auth)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(hashlib.sha256(response.content).hexdigest(), digest)
 
     def test_record_and_upload_validation(self):
         v = self.create()
