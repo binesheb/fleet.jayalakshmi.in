@@ -2,6 +2,12 @@
 
 ## Current approved sequence (2027-01-02)
 
+Owner revision: first usable delivery now includes one Android APK with user,
+manager and driver logins. Follow the PRD single-APK revision and checklist
+account/build gates; this supersedes the no-username constraint below. Keep
+the existing Flutter codebase as the initial implementation candidate. Demo
+credentials are restricted-pilot-only. GitHub build/pull delivery remains mandatory.
+
 This sequence supersedes the older FLT-001 bundle below for the next delivery.
 The broader milestones remain backlog, not first-release commitments.
 

@@ -12,6 +12,20 @@
 
 ### Approved first release — BASIC-01 (2027-01-02)
 
+#### Owner scope revision — single Android APK (2027-01-02)
+This revision supersedes the account deferral and web-only first-release scope
+below. Produce one Android APK with three server-validated pilot accounts:
+`driver/driver`, `manager/manager`, `user/user` (username/password). These are
+publicly documented demo credentials, not production secrets: enable only in
+an explicitly restricted synthetic-data pilot, never as unrestricted production
+defaults. Store password hashes server-side, not plaintext passwords in the APK.
+User books pickup/destination and sees their booking status. Manager sees the
+pilot booking queue and manually offers a booking to the driver. Driver accepts
+or declines, marks en route/arrived, starts without OTP and completes. Enforce
+permissions server-side; selecting a role in the client is not authorization.
+Keep `/app` as the web interface. APK must use a configurable HTTPS API endpoint;
+verify installation and the three-role booking loop on Android before release.
+
 This scope takes precedence over broader V1/foundation lists below. Those lists
 describe future capabilities, not prerequisites for the first release.
 

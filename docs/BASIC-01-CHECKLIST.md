@@ -13,10 +13,16 @@ visual/mobile and real interaction checks remain pending. Not deployed.
 Do not mark section A complete until those checks pass.
 
 ## A — App entry
+- [ ] Generate one installable Android APK with user, manager and driver flows.
+- [ ] Server validates pilot logins `user/user`, `manager/manager`, `driver/driver`.
+- [ ] Hash passwords server-side; verify role/booking access isolation and denied actions.
+- [ ] Demo defaults enabled only for restricted synthetic pilot; no public production defaults.
+- [ ] Install APK and verify user booking → manager offer → driver accept/start/complete.
+- [ ] Publish build revision, APK artifact and test evidence through GitHub.
 - [ ] Serve app at `https://fleet.jayalakshmi.in/app` and `/app/`.
 - [ ] Verify reload, subpath assets and API requests.
 - [ ] Provide responsive Booker, Dispatch and Driver views with clear pilot labeling.
-- [ ] No username/account setup or trip-start OTP in this increment.
+- [ ] Three pilot accounts only; no trip-start OTP or self-registration.
 
 ## B — Basic booking
 - [ ] Required pickup and destination text; Ride Now only.
