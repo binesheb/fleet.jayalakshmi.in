@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jayalakshmi DRIVE</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17302c; background: #f3f6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #123d33; color: white; padding: 28px max(20px, calc((100vw - 960px)/2)); }
+    header small { letter-spacing: .16em; }
+    header h1 { margin: 8px 0; font-size: clamp(28px,6vw,42px); }
+    header p { color: #d3e4dd; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 20px 40px; }
+    .notice { padding: 16px; background: #fff4d9; border: 1px solid #e7cb87; border-radius: 12px; line-height: 1.5; }
+    nav { display: flex; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+    button { font: inherit; min-height: 48px; padding: 12px 22px; border: 1px solid #bdcec6; border-radius: 12px; cursor: pointer; background: white; color: #17302c; }
+    button[aria-pressed="true"] { background: #123d33; color: white; border-color: #123d33; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #b67705; outline-offset: 4px; }
+    article { background: white; border: 1px solid #dbe5df; border-radius: 18px; padding: clamp(20px,5vw,36px); }
+    h2 { margin-top: 0; }
+    p, li { line-height: 1.65; }
+    .muted { color: #52685f; }
+    .steps { padding-left: 24px; }
+    .empty { padding: 20px; background: #f3f6f4; border-radius: 12px; }
+    footer { margin-top: 24px; font-size: 14px; color: #52685f; }
+    a { color: #145a46; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header><small>JAYALAKSHMI</small><h1>DRIVE</h1><p>Your workplace. Your fleet. One simple journey.</p></header>
+  <main>
+    <div class="notice"><strong>Interface preview · BASIC-01A</strong><br>No live booking or driver data is connected. View selection is not sign-in or access control. Use synthetic data only.</div>
+    <nav aria-label="Pilot workspace">
+      <button type="button" data-view="booker" aria-pressed="true" aria-controls="booker">Booker</button>
+      <button type="button" data-view="dispatch" aria-pressed="false" aria-controls="dispatch">Dispatch</button>
+      <button type="button" data-view="driver" aria-pressed="false" aria-controls="driver">Driver</button>
+    </nav>
+    <article id="booker" aria-labelledby="booker-title">
+      <h2 id="booker-title">Where do you need to go?</h2>
+      <p class="muted">A simple Ride Now request, handled by your dispatch team.</p>
+      <ol class="steps"><li>Enter pickup and destination.</li><li>Dispatch offers the trip to a driver.</li><li>Follow your trip status through completion.</li></ol>
+      <div class="empty">Booking entry is coming in the next increment. No request can be submitted yet.</div>
+    </article>
+    <article id="dispatch" aria-labelledby="dispatch-title" hidden>
+      <h2 id="dispatch-title">Keep the fleet moving</h2>
+      <p class="muted">Manual assignment first. Automated matching comes later.</p>
+      <div class="empty">No connected booking queue. Available drivers and manual offers will be added after booking persistence is tested.</div>
+    </article>
+    <article id="driver" aria-labelledby="driver-title" hidden>
+      <h2 id="driver-title">Your next journey</h2>
+      <p class="muted">Accept an offer, mark arrival, start and complete. No trip-start OTP.</p>
+      <div class="empty">No connected trip offers. Driver actions are not enabled in this interface preview.</div>
+    </article>
+    <p id="view-status" role="status" aria-live="polite">Booker view selected.</p>
+    <noscript><p>JavaScript is required to switch views. This preview cannot submit bookings.</p></noscript>
+    <footer><a href="/">Transport dashboard</a> · <a href="/garage/">Garage</a><p>Progressive delivery: booking → manual assignment → driver acceptance → trip completion.</p></footer>
+  </main>
+  <script>
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        document.querySelectorAll('article').forEach(panel => { panel.hidden = panel.id !== button.dataset.view; });
+        document.getElementById('view-status').textContent = button.textContent + ' view selected.';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,13 @@
 
 ## Current scope override — 2027-01-02
 
+BASIC-01A implementation added: `/app` preview shell, Booker/Dispatch/Driver
+views, Nginx subpath routing and Docker packaging. Static checks passed;
+browser/container checks blocked by missing browser CLI and stopped Docker
+daemon. No live data/API integration; no server deployment. Acceptance remains
+open in BASIC-01-CHECKLIST.md. This update supersedes the implementation-pending
+wording below for the shell only.
+
 Owner approved BASIC-01: very basic responsive app at `/app`, manual booking
 and assignment, no trip-start OTP, usernames later. The older phase table and
 physical-mobile-test next action below are historical context, not the active

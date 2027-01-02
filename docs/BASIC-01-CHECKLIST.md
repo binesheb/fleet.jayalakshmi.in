@@ -3,6 +3,15 @@
 Approved scope: 2027-01-02. Status: PLANNED; runtime evidence pending.
 Source of truth: [PRD.md](PRD.md), section 1. Sequence: [ROADMAP.md](ROADMAP.md).
 
+## Evidence — 2027-01-02, BASIC-01A implementation
+Added static `/app` shell with three switchable views, preview/empty states,
+responsive CSS and no booking mutations. Nginx redirects `/app` to `/app/`
+and supplies app fallback; Docker image includes the subdirectory. Node script
+syntax and view-target checks passed; `git diff --check` passed. Docker daemon
+is unavailable locally and browser CLI is not installed, so container route,
+visual/mobile and real interaction checks remain pending. Not deployed.
+Do not mark section A complete until those checks pass.
+
 ## A — App entry
 - [ ] Serve app at `https://fleet.jayalakshmi.in/app` and `/app/`.
 - [ ] Verify reload, subpath assets and API requests.
