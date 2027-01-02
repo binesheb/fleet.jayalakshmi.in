@@ -310,6 +310,13 @@ def attachment(record):
     return filename, raw, hashlib.sha256(raw).hexdigest()
 
 
+@app.get("/app", include_in_schema=False)
+@app.get("/app/", include_in_schema=False)
+def drive_preview():
+    """Static interface preview only: no private data or booking mutations."""
+    return FileResponse(STATIC / "drive.html", media_type="text/html")
+
+
 @app.get("/health")
 def health():
     with db() as c:
