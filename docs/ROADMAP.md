@@ -1,5 +1,23 @@
 # Fleet platform roadmap
 
+## Current approved sequence (2027-01-02)
+
+This sequence supersedes the older FLT-001 bundle below for the next delivery.
+The broader milestones remain backlog, not first-release commitments.
+
+| Increment | Scope | Exit gate |
+|---|---|---|
+| BASIC-01A | Responsive Booker/Dispatch/Driver shell at `/app` | `/app`, `/app/`, reload and mobile layout verified; no usernames or OTP |
+| BASIC-01B | Pickup/destination, Ride Now, booking status | Validation, failure handling and restart persistence tested |
+| BASIC-01C | Manual offer, accept/decline, en route, arrived, start, complete | Full no-OTP lifecycle and conflict/duplicate-action tests pass |
+| BASIC-01D | Restricted synthetic pilot release | Perimeter, regression tests, backup/restore and rollback verified |
+| Later, separately approved | Accounts/roles, cancellation/history UI, scheduling, maps/GPS, assisted dispatch and driver queues | Add one option at a time with explicit acceptance evidence |
+
+Implementation details and release gates remain in
+[IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md).
+The executable acceptance register is [BASIC-01-CHECKLIST.md](BASIC-01-CHECKLIST.md).
+All BASIC increments are planned, not deployed or verified.
+
 Approved direction: basic working platform first; expand incrementally. FLT-001 scope approved; subsequent phases proposed. Versions are target milestones, not released versions; reconcile against actual tags before release.
 
 | ID | Target | Scope | Acceptance gate |
@@ -19,4 +37,12 @@ Approved direction: basic working platform first; expand incrementally. FLT-001 
 Garage preview deployed; public sample database isolated. FLT-001 requirements committed, implementation pending. Later phases are not yet approved for implementation.
 
 ## Delivery policy
+
+Owner instruction (2027-01-02): GitHub is the delivery source of truth. Commit
+and push every approved change to the repository before deployment. Deploy on
+the server only by pulling the pushed GitHub revision (fast-forward only), then
+building/restarting from that checkout. Never deploy local-only changes or copy
+application files directly to the server. Record the deployed commit and verify
+it matches GitHub. Stop on remote divergence or local server modifications;
+do not overwrite them. Keep secrets and runtime data outside Git.
 Requested changes may be deployed directly to jsplserver without separate deployment approval. Work on main only. Implement, test, update docs and semantic version (major breaking/major changes, minor features, patch fixes), commit, push, deploy, verify and fix failures. Preserve existing UI, private data and unrelated services. Never expose real records through public preview. Back up affected persistent data and maintain rollback before deployment. Report actual test results and blockers. Do not mark a release complete until verified.

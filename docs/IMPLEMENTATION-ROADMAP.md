@@ -1,5 +1,17 @@
 # jspl-transport-management — Implementation Roadmap
 
+## Active delivery override — BASIC-01 (2027-01-02)
+
+Implement the bounded first release in PRD section 1 at `/app`, following
+BASIC-01A through BASIC-01D in [ROADMAP.md](ROADMAP.md). Track acceptance in
+[BASIC-01-CHECKLIST.md](BASIC-01-CHECKLIST.md). No trip-start OTP; usernames
+and individual accounts are deferred. Do not bypass existing security gates:
+the initial unauthenticated interface is restricted to a perimeter-protected,
+synthetic-data pilot. Existing API identity work remains open for real use.
+Preserve Garage and ESP32 behavior. Current in-memory PoC booking/driver data
+does not satisfy restart durability. No implementation or deployment is declared
+complete by this documentation update.
+
 **Canonical roadmap** · Baseline date: 2026-12-14 · State: **IN PROGRESS — P0 security blocker identified**
 
 Repository: `binesheb/fleet.jayalakshmi.in` (formerly jspl-transport-management). Confirm project purpose, users, supported platforms, data sensitivity, integrations, constraints and lifecycle from committed evidence; do not invent scope or mark untested work complete.

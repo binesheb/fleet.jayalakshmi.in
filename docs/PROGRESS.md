@@ -1,5 +1,15 @@
 # Jayalakshmi DRIVE — Progress Tracker
 
+## Current scope override — 2027-01-02
+
+Owner approved BASIC-01: very basic responsive app at `/app`, manual booking
+and assignment, no trip-start OTP, usernames later. The older phase table and
+physical-mobile-test next action below are historical context, not the active
+delivery order. Follow [ROADMAP.md](ROADMAP.md) and
+[BASIC-01-CHECKLIST.md](BASIC-01-CHECKLIST.md). Documentation updated; app
+implementation, browser verification and deployment remain pending. Existing
+security blockers and synthetic-only pilot boundary remain in force.
+
 **Tracker version:** 0.3.1  
 **Last updated:** 2026-09-19
 

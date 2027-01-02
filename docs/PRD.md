@@ -1,14 +1,49 @@
 # Jayalakshmi DRIVE — Product Requirements Document
 
 **Status:** Living document  
-**Version:** 0.2.0  
-**Last updated:** 2026-12-31  
+**Version:** 0.3.0
+**Last updated:** 2027-01-02
 **Product:** Jayalakshmi DRIVE / JSPL Transport Management  
 **Primary domain:** `fleet.jayalakshmi.in`  
 
 > This document is the product source of truth. Requirements, decisions, scope changes and completed capabilities must be reflected here as the project evolves.
 
 ## 1. Product vision
+
+### Approved first release — BASIC-01 (2027-01-02)
+
+This scope takes precedence over broader V1/foundation lists below. Those lists
+describe future capabilities, not prerequisites for the first release.
+
+- App interface: `https://fleet.jayalakshmi.in/app`. Support `/app/` and reloads
+  without a 404; keep app assets/API URLs compatible with this subpath.
+- One responsive web interface with Booker, Dispatch and Driver views. View
+  selection is a pilot convenience, not an authentication or authorization boundary.
+- Booker enters required pickup and destination text and submits Ride Now.
+- Dispatcher selects an available pilot driver and sends an offer manually.
+- Driver accepts or declines. Decline returns the booking to waiting for assignment.
+- Assigned driver marks en route, arrived, Start Trip and Complete Trip.
+- No trip-start OTP. Booker can see waiting, offered, assigned and trip progress.
+- Retain booking status/history across service restarts before operational use.
+- Show loading, empty, validation and request-failure states; prevent duplicate actions.
+- Usernames, individual accounts, scheduling, maps, GPS, automatic dispatch,
+  payments, chat, ratings, incentives and native apps are deferred.
+- Until identity/authorization is implemented, deploy only as a restricted,
+  perimeter-protected synthetic-data pilot. Public exposure or real staff/location
+  data requires a separately verified access policy; choosing a view does not grant identity.
+- Preserve `/garage/`, existing dashboard routes, transport API and ESP32 contracts.
+
+Deliver one tested increment at a time. Never label planned work as deployed.
+Acceptance checklist: [BASIC-01-CHECKLIST.md](BASIC-01-CHECKLIST.md).
+
+Design inspiration only: J-Ride for rider/driver interaction patterns; OpenRide for
+separate domain logic, explicit booking transitions, durable state, manual
+intervention and synthetic dispatch tests. Keep the existing fleet backend as
+the source of truth. Do not import either platform wholesale. Review licenses
+and preserve required notices before reusing actual code.
+
+References: https://github.com/BNSH-Technologies/J-Ride and
+https://github.com/adam-nelson/openride . Neither has been runtime-verified here.
 
 Jayalakshmi DRIVE is a private, Uber-style transport and fleet platform for Jayalakshmi. An authorized user should be able to open the Android or iOS app, enter a destination, request a vehicle immediately or schedule one for later, and receive a suitable Jayalakshmi driver through intelligent dispatch.
 
@@ -114,7 +149,7 @@ Priority/guarantee modes may be added for management, VIP, airport and important
 - Assigned trip screen
 - Navigation hand-off
 - Arrived state
-- OTP verification
+- Driver confirms passenger boarding; no trip-start OTP
 - Start trip
 - End trip
 - Basic trip history
@@ -476,7 +511,7 @@ The system should use explicit state transitions rather than loosely interpreted
 
 Example rider states:
 
-`DRAFT → SEARCHING → OFFERED → ASSIGNED → DRIVER_EN_ROUTE → ARRIVED → OTP_VERIFIED → IN_TRIP → COMPLETED`
+`DRAFT → SEARCHING → OFFERED → ASSIGNED → DRIVER_EN_ROUTE → ARRIVED → IN_TRIP → COMPLETED`
 
 Possible alternate states:
 
@@ -488,7 +523,7 @@ Driver states must separately represent:
 
 ## 12. Safety
 
-- OTP before trip start
+- Driver-confirmed trip start after arrival, with an audit trail; no trip-start OTP
 - SOS for rider and driver
 - Live trip location
 - Emergency contact capability
@@ -565,6 +600,13 @@ Initial deployment should be Docker-based and compatible with the existing JSPL 
 
 ## 17. Product design principle: progressive delivery
 
+Owner decision (2027-01-02): deploy progressively, beginning with pickup/destination,
+manual driver offer, acceptance, and no-OTP start/completion. Add features one at
+a time after validation. Usernames and individual accounts are deferred; this
+does not authorize unrestricted public access. Until identity is implemented,
+use only a controlled, perimeter-protected pilot with synthetic data. The current
+PoC driver/booking store is in memory and is not durable across restarts.
+
 Do **not** implement the whole product in one flow.
 
 We will progress in visible, testable layers:
@@ -627,7 +669,7 @@ The product is successful when an authorized user can:
 4. Receive a driver through intelligent dispatch.
 5. If nobody is immediately free, remain in an active search or receive the next suitable driver after their current trip.
 6. See the assigned driver's live location.
-7. Verify the trip with OTP.
+7. Have the assigned driver confirm boarding and start the trip without OTP.
 8. Complete the trip with a complete audit trail.
 
 The operations team must be able to observe and intervene in the entire lifecycle from the web dashboard, including dispatch, scheduling, driver queues, trip categories and incentives.
