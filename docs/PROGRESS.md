@@ -2,6 +2,16 @@
 
 ## Current scope override — 2027-01-02
 
+Booking implementation increment: isolated `/app/api` with SQLite durability,
+three synthetic pilot credentials, role checks, manual offers, decline/accept,
+en-route/arrival/start/complete without OTP, timestamped history and duplicate
+open-booking prevention. Web UI uses these endpoints; no credentials are stored
+in browser storage. Shared defaults are disabled unless the service explicitly
+sets DRIVE_SYNTHETIC_PILOT=1; restrict the perimeter before enabling. Default
+database is /data/drive-pilot.sqlite3 on the existing named volume. No new ports.
+APK, HTTP/browser integration, production authentication/rate limits and live
+verification remain pending. This increment is not a production release.
+
 BASIC-01A implementation added: `/app` preview shell, Booker/Dispatch/Driver
 views, Nginx subpath routing and Docker packaging. Static checks passed;
 browser/container checks blocked by missing browser CLI and stopped Docker

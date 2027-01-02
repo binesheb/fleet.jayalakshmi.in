@@ -80,6 +80,9 @@ app = FastAPI(title="Jayalakshmi Garage", version="0.1.0", docs_url=None,
               redoc_url=None, openapi_url=None)
 basic = HTTPBasic(auto_error=False, realm="Jayalakshmi Garage")
 
+from drive import router as drive_router
+app.include_router(drive_router)
+
 
 def authenticate(request: Request, credentials: HTTPBasicCredentials | None = Depends(basic)):
     if os.getenv("GARAGE_LAN_PREVIEW", "") == "1":
@@ -308,6 +311,11 @@ def attachment(record):
     if not matches:
         raise HTTPException(422, "Only PDF, PNG and JPEG attachments are supported")
     return filename, raw, hashlib.sha256(raw).hexdigest()
+
+
+@app.get("/app/booking.js", include_in_schema=False)
+def drive_script():
+    return FileResponse(STATIC / "booking.js", media_type="text/javascript")
 
 
 @app.get("/app", include_in_schema=False)
