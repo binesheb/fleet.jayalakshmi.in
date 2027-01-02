@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew Fleet dedicated HTTPS certificate and reload Mailcow Nginx
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /mnt/storage/appdata/fleet/deploy/unified/renew-certificate.sh
+TimeoutStartSec=900
